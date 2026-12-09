@@ -1,0 +1,13 @@
+{
+  "name": "prayer-studio",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright": "1.62.1",
+    "fflate": "0.8.4",
+    "fix-webm-duration": "1.0.6"
+  }
+}

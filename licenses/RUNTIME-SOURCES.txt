@@ -1,0 +1,27 @@
+Portable runtime components
+
+CPython 3.14.11 x64 embeddable distribution
+https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip
+https://www.python.org/ftp/python/3.14.11/Python-3.14.11.tar.xz
+License: python.LICENSE.txt
+
+Node.js 22.24.0 Windows x64
+https://nodejs.org/dist/v22.24.0/node-v22.24.0-win-x64.zip
+https://nodejs.org/dist/v22.24.0/node-v22.24.0.tar.xz
+License: node.LICENSE.txt
+
+FFmpeg 9.1 Windows x64 essentials build by Gyan
+https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip
+https://www.gyan.dev/ffmpeg/builds/
+https://github.com/GyanD/codexffmpeg
+https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+License: ffmpeg.LICENSE.txt
+
+Playwright packages are distributed with their LICENSE and NOTICE files.
+https://github.com/microsoft/playwright
+
+fflate 0.8.4 (unmodified UMD; studio/assets/fflate.LICENSE)
+https://github.com/101arrowz/fflate
+
+fix-webm-duration 1.0.6 (locally patched for streamed WebM; studio/assets/fix-webm-duration.LICENSE)
+https://github.com/yusitnikov/fix-webm-duration

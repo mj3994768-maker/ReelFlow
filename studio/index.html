@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#161714">
+<title>ReelFlow · 视频样式工作台</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/font-library/fonts.css">
+<link rel="icon" type="image/png" sizes="128x128" href="assets/reelflow-icon.png">
+<link rel="stylesheet" href="style.css?v=40">
+<script src="assets/fix-webm-duration.js" defer></script>
+<script src="batch-copy.js" defer></script>
+<script src="scene-assets.js?v=28" defer></script>
+<script src="scene-elements.js?v=28" defer></script>
+<script src="scene-editor.js?v=29" defer></script>
+<script src="studio-audio.js?v=41" defer></script>
+<script src="assets/fflate.js?v=084" defer></script>
+<script src="studio-export.js?v=41" defer></script>
+<script src="studio-cloud-export.js?v=42" defer></script>
+<script src="studio-projects.js?v=43" defer></script>
+<script src="studio-group-export.js?v=30" defer></script>
+<script src="studio-word-colors.js?v=31" defer></script>
+<script src="app.js?v=41" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img class="brand-icon" src="assets/reelflow-icon.png" width="40" height="40" alt=""><strong>ReelFlow</strong></div>
+  <div class="top-actions">
+    <span class="local-status"><i></i> 本地工作台</span>
+    <button class="secondary" id="toggle-final-view" aria-pressed="false">成片预览</button>
+    <button class="primary" id="export" disabled><span data-icon="download"></span> 导出视频</button>
+  </div>
+</header>
+<main class="workspace">
+  <aside class="rail">
+    <div class="section-heading"><div><h2>样式预设</h2><p><span id="preset-count"></span> 种文字排版</p></div><span data-icon="grid" class="subtle-icon"></span></div>
+    <div class="segmented preset-filter" aria-label="筛选样式预设"><button id="preset-all" class="active" aria-pressed="true">全部</button><button id="preset-new" aria-pressed="false">新参考</button><button id="preset-projects" aria-pressed="false">整套预设</button></div>
+    <div id="presets" class="preset-list" aria-label="样式预设"></div>
+    <div id="project-presets-panel" hidden>
+      <div class="project-library-actions">
+        <label class="secondary batch-file"><input id="import-project-sidebar" type="file" accept=".zip,application/zip">导入 ZIP</label>
+        <button type="button" class="secondary" id="export-all-projects" disabled>导出全部</button>
+        <button type="button" class="secondary" id="clear-project-library-sidebar" disabled>清空预设库</button>
+        <button type="button" class="secondary" id="save-project-as-sidebar">另存新预设</button>
+        <button type="button" class="secondary" id="manage-projects">管理整套预设</button>
+      </div>
+      <p id="project-list-status" class="media-status" role="status" hidden></p>
+      <div id="project-presets" class="preset-list" aria-label="已保存的整套预设"></div>
+    </div>
+  </aside>
+  <section class="stage" aria-label="视频预览">
+    <div class="stage-content">
+      <div class="stage-top"><div><h1>视频预览</h1><p>竖屏短视频 <span>·</span> 1080 × 1920</p></div><label class="safe-toggle"><input type="checkbox" id="guides" checked><span data-icon="frame"></span> 安全框</label></div>
+      <div class="preview-area">
+        <div class="frame-shell">
+          <canvas id="canvas" width="1080" height="1920" role="img" aria-label="视频文字布局实时预览"></canvas>
+          <div id="safe-box" class="safe-box"><span>文字安全区</span></div>
+          <div id="scene-handles" aria-label="拖动画面装饰" hidden></div>
+          <p id="final-media-status" class="final-media-status" role="status" hidden></p>
+          <button type="button" id="final-play" hidden aria-label="播放成片"><span data-icon="play"></span></button>
+        </div>
+      </div>
+      <div class="player">
+        <button id="play" class="icon-button" aria-label="播放" title="播放" disabled><span data-icon="play"></span></button>
+        <span id="current">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="播放进度" disabled><span id="duration">0:00</span>
+        <button id="mute" class="icon-button" aria-label="开启声音" title="开启声音" disabled><span data-icon="mute"></span></button>
+      </div>
+      <div class="status" id="fit-status" role="status"></div>
+      <div class="stage-export-actions">
+        <button class="secondary" id="open-cloud-export" type="button"><span data-icon="download"></span> 本地导出</button>
+        <button class="secondary" id="open-group-export" type="button"><span data-icon="download"></span> 多套 Drive 导出</button>
+      </div>
+    </div>
+  </section>
+  <aside class="inspector" aria-label="视频样式控制台">
+    <section class="source">
+      <div class="section-heading"><div><h2>背景素材</h2><p>使用你自己的视频</p></div><span data-icon="film" class="subtle-icon"></span></div>
+      <div class="background-picker">
+        <button class="icon-button" id="previous-background" aria-label="上一段背景">‹</button>
+        <select id="background-choice" aria-label="选择背景视频"><option value="">选择背景视频</option></select>
+        <button class="icon-button" id="next-background" aria-label="下一段背景">›</button>
+      </div>
+      <label class="upload" id="drop"><input id="file" type="file" accept="video/*,.mp4,.mov,.webm,.m4v" multiple><span class="upload-icon" data-icon="upload"></span><span class="upload-text"><strong id="file-label">导入背景视频</strong><small id="file-meta">点击选择或拖入，可一次导入多段</small></span><span class="upload-arrow" data-icon="chevron"></span></label>
+      <button class="secondary drive-import-button" type="button" id="open-drive-import"><span data-icon="upload"></span> 导入 Drive 链接</button>
+      <div class="background-list-actions">
+        <button type="button" class="secondary" id="open-clear-background">清空背景</button>
+        <button type="button" class="secondary" id="restore-demo-backgrounds" hidden>恢复内置雪景</button>
+      </div>
+      <p id="media-status" class="media-status" role="status" hidden></p>
+    </section>
+    <nav class="tabs" aria-label="编辑面板">
+      <button data-tab="copy" class="active" aria-pressed="true" aria-controls="panel-copy" aria-expanded="true"><span data-icon="type"></span> 文案</button>
+      <button data-tab="style" aria-pressed="false" aria-controls="panel-style" aria-expanded="false"><span data-icon="sliders"></span> 文字样式</button>
+      <button data-tab="overlay" aria-pressed="false" aria-controls="panel-overlay" aria-expanded="false"><span data-icon="layers"></span> 画面蒙版</button>
+      <button data-tab="scene" aria-pressed="false" aria-controls="panel-scene" aria-expanded="false"><span data-icon="sparkles"></span> 装饰</button>
+      <button data-tab="audio" aria-pressed="false" aria-controls="panel-audio" aria-expanded="false"><span data-icon="volume"></span> 音乐</button>
+    </nav>
+    <section class="panel" id="panel-copy">
+      <div class="panel-actions"><button type="button" class="secondary" data-collapse-panel="copy" aria-label="收起文案面板">收起</button></div>
+      <details class="copy-fold" id="copy-list-fold" open>
+        <summary><strong>文案列表</strong><small id="batch-count">还没有批量文案</small></summary>
+        <div class="batch-summary">
+          <div class="batch-actions">
+            <button type="button" class="secondary" id="open-batch"><span data-icon="upload"></span> 批量导入</button>
+            <button type="button" class="secondary" id="open-projects">整套预设</button>
+            <button type="button" class="secondary" id="export-all" hidden>全部导出</button>
+            <button type="button" class="secondary" id="open-clear-copy" disabled>全部清空</button>
+          </div>
+        </div>
+        <div class="batch-picker" id="batch-picker" hidden>
+          <button type="button" class="icon-button" id="batch-prev" aria-label="上一条文案">‹</button>
+          <select id="batch-select" aria-label="选择文案"></select>
+          <button type="button" class="icon-button" id="batch-next" aria-label="下一条文案">›</button>
+        </div>
+        <div class="batch-pair-panel" id="batch-pair-panel" hidden>
+          <p id="batch-pair-note" role="status"></p>
+          <div class="batch-pair-actions">
+            <select id="pair-source" aria-label="按顺序配对的背景来源"><option value="drive">Drive 雪景</option><option value="local" disabled>本次本地导入</option><option value="imported" disabled>最近一次 Drive 导入</option></select>
+            <button type="button" class="secondary" id="pair-in-order">按顺序配对</button>
+          </div>
+          <label class="pair-repeat"><input type="checkbox" id="pair-repeat" checked> 背景不足时循环复用</label>
+        </div>
+        <p class="batch-status" id="batch-status" role="status" hidden></p>
+      </details>
+      <details class="copy-fold" id="copy-title-fold" open>
+        <summary><strong>标题</strong><small id="title-count"></small></summary>
+        <textarea id="title" aria-label="标题" rows="2" spellcheck="false" placeholder="填写视频标题"></textarea>
+        <button class="secondary copy-word-color" type="button" data-word-field="title">给选中的标题词上色</button>
+      </details>
+      <details class="copy-fold" id="copy-body-fold" open>
+        <summary><strong>正文文案</strong><small id="body-count"></small></summary>
+        <textarea id="body" aria-label="正文文案" rows="8" spellcheck="false" placeholder="填写祷文或其他文案"></textarea>
+        <button class="secondary copy-word-color" type="button" data-word-field="body">给选中的正文词上色</button>
+      </details>
+      <button class="secondary sample" id="example"><span data-icon="reset"></span> 载入此预设的示例文案</button>
+    </section>
+    <section class="panel" id="panel-style" hidden>
+      <div class="panel-actions"><button type="button" class="secondary" data-collapse-panel="style" aria-label="收起文字样式面板">收起</button></div>
+      <div class="range-row copy-gap-control">
+        <label for="copy-gap">标题与正文间距</label>
+        <span><output id="copy-gap-value" for="copy-gap"></output><button type="button" class="icon-button" id="reset-copy-gap" aria-label="恢复预设间距" title="恢复预设间距"><span data-icon="reset"></span></button></span>
+        <input id="copy-gap" type="range" min="0" max="220" step="1">
+      </div>
+      <div class="text-scope" id="text-scope" hidden>
+        <div class="segmented" aria-label="文字样式应用范围">
+          <button id="text-scope-global" type="button" aria-pressed="true" class="active">整批默认</button>
+          <button id="text-scope-entry" type="button" aria-pressed="false">仅当前文案</button>
+        </div>
+        <div class="text-scope-detail">
+          <small id="text-scope-detail"></small>
+          <button id="reset-entry-text" type="button" class="secondary" hidden>恢复整批默认</button>
+        </div>
+      </div>
+      <div class="segmented" aria-label="文字图层"><button class="active" data-layer="title" aria-pressed="true">标题</button><button data-layer="body" aria-pressed="false">正文</button></div>
+      <details id="word-color-controls">
+        <summary>词语颜色</summary>
+        <div class="control-row"><strong>GOD、Lord、Jesus 避开黑色</strong><label class="switch"><input id="protect-word-color" type="checkbox" aria-label="GOD、Lord、Jesus 避开黑色" checked><span></span></label></div>
+        <div class="control-row" id="protected-word-color-row"><label for="protected-word-color">替代色</label><input id="protected-word-color" type="color"></div>
+        <p class="word-color-hint">开启时，标题和正文里的这三个词遇到黑色或近黑色会自动用替代色。</p>
+        <form id="word-color-rule" class="word-color-row">
+          <input id="word-color-term" aria-label="词语" maxlength="48" placeholder="输入词语" required>
+          <input id="word-color-value" aria-label="词语颜色" type="color" value="#b34127">
+          <button class="secondary" type="submit">应用</button>
+        </form>
+        <p id="word-color-status" class="word-color-hint" role="status" hidden></p>
+        <ul id="word-color-list" aria-label="词语颜色规则"></ul>
+      </details>
+      <div id="text-controls">
+        <details id="text-main-group" open>
+          <summary>字体与排版</summary>
+          <div id="text-main-controls"></div>
+        </details>
+        <details id="text-mask-group">
+          <summary>文字底色</summary>
+          <div id="text-mask-controls"></div>
+        </details>
+        <div class="fit-readout" id="actual-size" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="panel" id="panel-overlay" hidden>
+      <div class="panel-actions"><button type="button" class="secondary" data-collapse-panel="overlay" aria-label="收起画面蒙版面板">收起</button></div>
+      <div class="input-label"><strong>画面蒙版</strong><label class="switch"><input type="checkbox" id="overlay-on" aria-label="启用画面蒙版"><span></span></label></div>
+      <div class="control-row"><label for="overlay-scope">覆盖范围</label><select id="overlay-scope"><option value="frame">全画面</option><option value="band">文案区域横幅</option></select></div>
+      <div class="control-row"><label for="overlay-color">蒙版颜色</label><input type="color" id="overlay-color"></div>
+      <div class="range-row"><label for="overlay-opacity">不透明度</label><output id="overlay-value"></output><input id="overlay-opacity" type="range" min="0" max="100"></div>
+      <div class="control-row"><label for="video-fit">素材适配</label><select id="video-fit"><option value="cover">填满画面</option><option value="contain">完整显示</option></select></div>
+      <div class="range-row"><label for="background-brightness">背景视频亮度</label><output id="background-brightness-value"></output><input id="background-brightness" type="range" min="40" max="160"></div>
+      <div class="range-row"><label for="copy-position">文案位置（安全框内）</label><output id="copy-position-value"></output><input id="copy-position" type="range" min="0" max="100"></div>
+      <div class="control-row"><label for="copy-ornament">随文装饰</label><select id="copy-ornament"><option value="none">无</option><option value="prayer">合掌表情</option><option value="bells">铃铛表情</option><option value="divider">金色分隔线</option></select></div>
+      <div class="control-row"><strong>画面署名</strong><button type="button" class="secondary" id="open-attribution">设置署名</button></div>
+    </section>
+    <section class="panel" id="panel-scene" hidden>
+      <div class="panel-actions"><button type="button" class="secondary" data-collapse-panel="scene" aria-label="收起装饰面板">收起</button></div>
+      <div class="scene-heading scene-library-heading"><strong>装饰素材</strong><button type="button" class="secondary" id="open-scene-import"><span data-icon="upload"></span> 导入元素</button></div>
+      <div class="segmented" aria-label="装饰素材类别">
+        <button type="button" data-scene-group="faith" class="active" aria-pressed="true">信仰</button>
+        <button type="button" data-scene-group="christmas" aria-pressed="false">圣诞</button>
+        <button type="button" data-scene-group="filigree" aria-pressed="false">金丝微光</button>
+        <button type="button" data-scene-group="custom" aria-pressed="false">我的素材</button>
+      </div>
+      <div id="scene-library" class="scene-library"></div>
+      <p id="scene-library-empty" class="scene-library-empty" hidden>导入图片后，就可以从这里添加到画面。</p>
+      <p id="scene-import-notice" class="scene-import-notice" role="status" hidden></p>
+      <div id="scene-controls" class="scene-controls" hidden>
+        <div class="scene-heading"><label for="scene-current">已添加的装饰</label><button type="button" class="icon-button scene-remove" id="scene-remove"><span data-icon="trash"></span> 移除</button></div>
+        <select id="scene-current"></select>
+        <div class="range-row"><label for="scene-size">大小</label><output id="scene-size-value"></output><input id="scene-size" type="range" min="4" max="36"></div>
+        <div class="control-row" id="scene-size-exact-row" hidden><label for="scene-size-exact">大小（画面宽度 %）</label><input id="scene-size-exact" type="number" min="0.1" step="any" inputmode="decimal"></div>
+        <div class="range-row"><label for="scene-x">水平位置</label><output id="scene-x-value"></output><input id="scene-x" type="range" min="0" max="100"></div>
+        <div class="range-row"><label for="scene-y">垂直位置</label><output id="scene-y-value"></output><input id="scene-y" type="range" min="0" max="100"></div>
+        <div class="input-label"><strong>微动画</strong><label class="switch"><input type="checkbox" id="scene-animate" aria-label="启用微动画"><span></span></label></div>
+        <div class="range-row"><label for="scene-opacity">不透明度</label><output id="scene-opacity-value"></output><input id="scene-opacity" type="range" min="0" max="100"></div>
+        <div class="control-row" id="scene-loop-row" hidden><label for="scene-loop">循环播放素材</label><input id="scene-loop" type="checkbox" checked></div>
+        <p class="scene-hint">也可以在预览中直接拖动装饰。</p>
+      </div>
+    </section>
+    <section class="panel" id="panel-audio" hidden>
+      <div class="panel-actions"><button type="button" class="secondary" data-collapse-panel="audio" aria-label="收起音乐面板">收起</button></div>
+      <div class="control-row"><label for="video-audio">保留视频原声</label><input id="video-audio" type="checkbox"></div>
+      <div class="range-row"><label for="video-volume">原声音量</label><output id="video-volume-value" for="video-volume">100%</output><input id="video-volume" type="range" min="0" max="100" value="100"></div>
+      <label class="upload" id="music-drop">
+        <input id="music-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac">
+        <span class="upload-icon" data-icon="upload"></span>
+        <span class="upload-text"><strong id="music-name">导入背景音乐</strong><small id="music-meta">点击选择或拖入音频</small></span>
+      </label>
+      <p id="music-status" class="media-status" role="status" hidden></p>
+      <div id="music-controls" hidden>
+        <div class="range-row"><label for="music-volume">音乐音量</label><output id="music-volume-value"></output><input id="music-volume" type="range" min="0" max="100"></div>
+        <div class="control-row"><label for="music-loop">循环播放</label><input id="music-loop" type="checkbox"></div>
+        <button type="button" class="secondary" id="remove-music">移除音乐</button>
+      </div>
+    </section>
+    <div class="inspector-note"><span data-icon="shield"></span><div><strong>文字始终在安全框内</strong><p>文案会自动换行及缩小，以避开画面边缘和常见平台界面。</p></div></div>
+  </aside>
+</main>
+<dialog id="drive-import-dialog" aria-labelledby="drive-import-title">
+  <form id="drive-import-form">
+    <h2 id="drive-import-title">导入 Drive 链接</h2>
+    <p>粘贴允许凭链接查看和下载的 Google Drive 文件夹或视频链接。多个链接请每行一条。</p>
+    <label class="input-label" for="drive-links">Drive 链接</label>
+    <textarea id="drive-links" rows="4" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…" required></textarea>
+    <p id="drive-import-status" class="media-status" role="status" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" class="secondary" id="cancel-drive-import">取消</button>
+      <button type="submit" class="primary" id="submit-drive-import">读取视频</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="scene-import-dialog" aria-labelledby="scene-import-title">
+  <h2 id="scene-import-title">导入你自己的元素</h2>
+  <p>支持 PNG、JPG、GIF、APNG、动态 WebP 和透明 MOV。动态素材使用前 15 秒，最多 240 帧。单个素材最大 100 MB。</p>
+  <label id="scene-import-drop">
+    <input id="scene-import-files" type="file" accept="image/png,image/apng,image/webp,image/jpeg,image/gif,video/quicktime,.png,.apng,.webp,.jpg,.jpeg,.gif,.mov" multiple>
+    <span data-icon="upload"></span><strong>选择素材或拖到这里</strong>
+  </label>
+  <p class="scene-import-notice" id="scene-import-status" role="status" hidden></p>
+  <div class="dialog-actions"><button type="button" class="secondary" id="close-scene-import">关闭</button></div>
+</dialog>
+<dialog id="batch-dialog" aria-labelledby="batch-heading">
+  <form id="batch-form">
+    <h2 id="batch-heading">批量导入文案</h2>
+    <p>每行一条。第一列是标题，第二列是正文。首行可以用「标题、正文」作表头。</p>
+    <div class="batch-source">
+      <label class="secondary batch-file"><input type="file" id="batch-file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"><span data-icon="upload"></span> 读取 CSV / TSV</label>
+      <a class="batch-link" href="assets/copy-template.csv" download="标题与文案模板.csv">下载 CSV 模板</a>
+    </div>
+    <label class="input-label" for="batch-input">表格内容</label>
+    <textarea id="batch-input" rows="7" spellcheck="false" placeholder="在 Excel 或 Google 表格中选中两列，复制后粘贴到这里。"></textarea>
+    <p class="batch-error" id="batch-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" class="secondary" id="batch-cancel">取消</button>
+      <button type="submit" class="primary" id="batch-submit">导入到列表</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="projects-dialog" aria-labelledby="projects-heading">
+  <h2 id="projects-heading">整套预设</h2>
+  <p>保存当前文案、样式、配对和装饰。载入另一套前，当前编辑内容会留在「切换前草稿」。</p>
+  <form id="save-project-form" class="project-row">
+    <input id="project-name" type="text" aria-label="预设名称" maxlength="80" placeholder="输入这套预设的名称" required>
+    <button type="submit" class="primary">另存为新预设</button>
+  </form>
+  <label class="input-label" for="project-picker">已保存的预设</label>
+  <div class="project-row">
+    <select id="project-picker"><option value="">还没有整套预设</option></select>
+    <button type="button" class="secondary" id="load-project" disabled>切换到这套</button>
+  </div>
+  <div class="dialog-actions">
+    <label class="secondary batch-file"><input id="import-project" type="file" accept=".zip,application/zip">导入 ZIP</label>
+    <button type="button" class="secondary" id="download-project" disabled>导出所选</button>
+    <button type="button" class="secondary" id="delete-project" disabled>删除所选</button>
+    <button type="button" class="secondary" id="clear-project-library" disabled>清空预设库</button>
+    <button type="button" class="secondary" id="close-projects">关闭</button>
+  </div>
+  <p id="project-status" class="media-status" role="status" hidden></p>
+</dialog>
+<dialog id="project-update-confirm" aria-labelledby="project-update-heading">
+  <h2 id="project-update-heading">更新当前预设</h2>
+  <p id="project-update-name"></p>
+  <p id="project-update-error" class="media-status" role="alert" hidden></p>
+  <div class="dialog-actions">
+    <button type="button" class="secondary" id="cancel-update-project" autofocus>取消</button>
+    <button type="button" class="primary" id="confirm-update-project">确认更新</button>
+  </div>
+</dialog>
+<dialog id="project-clear-confirm" aria-labelledby="project-clear-heading">
+  <h2 id="project-clear-heading">清空预设库？</h2>
+  <p>会删除全部已保存的整套预设。当前正在编辑的内容会保留。</p>
+  <p id="project-clear-error" class="media-status" role="alert" hidden></p>
+  <div class="dialog-actions">
+    <button type="button" class="secondary" id="cancel-clear-project-library" autofocus>取消</button>
+    <button type="button" class="secondary" id="confirm-clear-project-library">确认清空预设库</button>
+  </div>
+</dialog>
+<dialog id="project-delete-confirm" aria-labelledby="project-delete-heading">
+  <h2 id="project-delete-heading">删除整套预设</h2>
+  <p id="project-delete-name"></p>
+  <p id="project-delete-error" class="media-status" role="alert" hidden></p>
+  <div class="dialog-actions">
+    <button type="button" class="secondary" id="cancel-delete-project" autofocus>取消</button>
+    <button type="button" class="secondary" id="confirm-delete-project">确认删除</button>
+  </div>
+</dialog>
+<dialog id="attribution-dialog" aria-labelledby="attribution-heading">
+  <form id="attribution-form">
+    <h2 id="attribution-heading">设置右上角署名</h2>
+    <label class="input-label" for="attribution-input">署名文字</label>
+    <input id="attribution-input" class="attribution-input" type="text" maxlength="120" required>
+    <div class="dialog-actions">
+      <button type="button" class="secondary" id="reset-attribution">恢复默认</button>
+      <button type="button" class="secondary" id="cancel-attribution">取消</button>
+      <button type="submit" class="primary">应用</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="clear-background-dialog" aria-labelledby="clear-background-heading">
+  <h2 id="clear-background-heading">清空当前背景？</h2>
+  <p>会清空当前工作台的背景视频和文案配对。已保存的整套预设仍可载入。</p>
+  <div class="dialog-actions">
+    <button type="button" class="secondary" id="cancel-clear-background" autofocus>取消</button>
+    <button type="button" class="primary" id="confirm-clear-background">确认清空背景</button>
+  </div>
+</dialog>
+<dialog id="clear-copy-dialog" aria-labelledby="clear-copy-heading" aria-describedby="clear-copy-description">
+  <h2 id="clear-copy-heading">清空全部文案？</h2>
+  <p id="clear-copy-description">会清空当前标题和正文、原有草稿，以及列表里所有导入的文案。</p>
+  <div class="dialog-actions">
+    <button type="button" class="secondary" id="cancel-clear-copy" autofocus>取消</button>
+    <button type="button" class="primary" id="confirm-clear-copy">确认清空</button>
+  </div>
+</dialog>
+<aside id="export-result" class="export-result" hidden>
+  <p id="export-result-status" role="status"></p>
+  <div><a id="export-download" class="primary" hidden>下载成片</a><button type="button" class="secondary" id="retry-cloud-export" hidden>改用本地导出</button><button type="button" class="secondary" id="dismiss-export-result">关闭</button></div>
+</aside>
+<dialog id="cloud-export-dialog" aria-labelledby="cloud-export-heading">
+  <h2 id="cloud-export-heading">本地导出</h2>
+  <p>在本地工作区生成 MP4。需要的本地视频、音乐和自定义装饰会在本机读取，Drive 视频需要联网。</p>
+  <div class="control-row"><label for="cloud-export-scope">导出范围</label><select id="cloud-export-scope"><option value="single">当前这条</option><option value="batch">全部配对文案（ZIP）</option></select></div>
+  <p id="cloud-export-error" class="media-status" role="alert" hidden></p>
+  <div class="dialog-actions">
+    <button type="button" class="secondary" id="cancel-cloud-export">取消</button>
+    <button type="button" class="primary" id="confirm-cloud-export">开始本地导出</button>
+  </div>
+</dialog>
+<dialog id="group-export-dialog" aria-labelledby="group-export-heading">
+  <h2 id="group-export-heading">多套 Drive 导出</h2>
+  <p>每组选一次整套预设，再粘贴该组的 Drive 文件夹链接。每个文件夹单独配对，背景不足时从第一个循环使用。</p>
+  <div id="export-groups"></div>
+  <template id="export-group-template">
+    <fieldset class="export-group">
+      <legend></legend>
+      <label>整套预设 <select required></select></label>
+      <label>Drive 文件夹链接（每行一个） <textarea rows="3" required placeholder="https://drive.google.com/drive/folders/…"></textarea></label>
+      <button class="secondary remove-export-group" type="button">移除这组</button>
+    </fieldset>
+  </template>
+  <div class="group-actions">
+    <button class="secondary" id="add-export-group" type="button">添加文案组</button>
+    <button class="secondary" id="group-output-folder" type="button">选择保存文件夹</button>
+    <button class="secondary" id="group-output-zip" type="button" hidden>改为 ZIP 下载</button>
+    <span id="group-output-label">默认下载一个 ZIP</span>
+  </div>
+  <p id="group-export-status" class="media-status" role="status" hidden></p>
+  <ul id="group-export-plan" hidden></ul>
+  <div class="dialog-actions">
+    <button class="secondary" id="group-check" type="button">读取并检查配对</button>
+    <button class="primary" id="group-start" type="button" disabled>导出全部套</button>
+    <button class="secondary" id="group-cancel" type="button" hidden>停止导出</button>
+    <button class="secondary" id="group-close" type="button">关闭</button>
+  </div>
+</dialog>
+<dialog id="selected-word-dialog" aria-labelledby="selected-word-heading">
+  <form id="selected-word-form">
+    <h2 id="selected-word-heading">给选中的词上色</h2>
+    <div class="control-row"><label for="selected-word-color" id="selected-word-label"></label><input id="selected-word-color" type="color" value="#b34127"></div>
+    <p>只改当前文案中选中的这一次。</p>
+    <div class="dialog-actions">
+      <button class="secondary" id="cancel-selected-word" type="button">取消</button>
+      <button class="primary" type="submit">应用</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="export-dialog" aria-labelledby="export-heading">
+  <h2 id="export-heading">正在导出视频</h2><p id="export-status"></p><progress value="0" max="1"></progress>
+  <button class="secondary" id="cancel-export">取消导出</button>
+</dialog>
+</body>
+</html>

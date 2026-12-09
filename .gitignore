@@ -1,0 +1,11 @@
+node_modules/
+runtime/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*.log
+*.zip
+studio/downloads/
+studio/assets/backgrounds/
