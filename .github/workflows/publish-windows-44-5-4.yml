@@ -1,0 +1,24 @@
+name: Publish verified ReelFlow Windows v44.5.4 patch
+on:
+  push:
+    branches: [publish-windows-44-5-4]
+    paths: ['.github/workflows/publish-windows-44-5-4.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the pinned release asset and publish once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: mj3994768-maker/ReelFlow
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=f85c63c46150dbd6aa7ed9253a4a9b03eead103e
+          file=ReelFlow-Windows-v44.5.4-Update.zip
+          curl -fsSL "https://raw.githubusercontent.com/$GH_REPO/$commit/updates/$file" -o "$file"
+          echo "8d53d5a87720aa20a73c1af060667a8bd177db789b57dea44ff3071efeb2568f  $file" | sha256sum -c -
+          gh release create v44.5.4 "$file" --target "$commit" --title 'ReelFlow Windows v44.5.4' --notes '适用于 Windows v44.5 至 v44.5.3。缩窄两侧栏，放大中央视频预览，保留文案切换栏和已有预设。请在更新中心确认安装。'
