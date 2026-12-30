@@ -19,6 +19,6 @@ jobs:
           set -euo pipefail
           commit=dece20d45c2842d1fecaef87f564d1480abd73f2
           file=ReelFlow-Windows-v44.5.3-Update.zip
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/updates/$file?ref=$commit" > "$file"
+          curl -fsSL "https://raw.githubusercontent.com/$GH_REPO/$commit/updates/$file" -o "$file"
           echo "eaba19d4adbd9b948d859b90ca20b3dd482b21ce626a9a8e15f54806a5f8bba0  $file" | sha256sum -c -
           gh release create v44.5.3 "$file" --target "$commit" --title 'ReelFlow Windows v44.5.3' --notes '适用于 Windows v44.5 至 v44.5.2。文案切换栏固定在顶部，画面效果与其他功能共用编辑区。保留原有预设。请在更新中心确认安装。'
