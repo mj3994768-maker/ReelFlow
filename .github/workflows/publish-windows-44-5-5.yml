@@ -1,0 +1,24 @@
+name: Publish verified ReelFlow Windows v44.5.5 patch
+on:
+  push:
+    branches: [publish-windows-44-5-5]
+    paths: ['.github/workflows/publish-windows-44-5-5.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the pinned release asset and publish once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: mj3994768-maker/ReelFlow
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=d5aef60a7ec0b08c2c2ee118efd826b3dbacb644
+          file=ReelFlow-Windows-v44.5.5-Update.zip
+          curl -fsSL "https://raw.githubusercontent.com/$GH_REPO/$commit/updates/$file" -o "$file"
+          echo "0709787f832a0e6042582a051c3d18c5f0088d0dc68d04d466aa894c9a0b9c74  $file" | sha256sum -c -
+          gh release create v44.5.5 "$file" --target "$commit" --title 'ReelFlow Windows v44.5.5' --notes 'Windows v44.5 至 v44.5.4 可更新。装饰新增 5 款全宽动态丝带和 9 款新年元素，支持微动画开关。保留已有预设。'
