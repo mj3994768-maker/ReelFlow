@@ -1,0 +1,11 @@
+[
+{"id":"ruby","name":"红金短祷","type":"文字样式","category":"晨祷晚祷","base":21,"title":{"font":"Barlow Condensed","color":"#ffe19a","weight":700},"overlay":{"color":"#750d14","edgeType":"single","edgeSize":4},"composition":{"ornament":"leaves","ruleColor":"#ffde89"}},
+{"id":"pearl","name":"香槟金线","type":"文字样式","category":"晨祷晚祷","base":21,"title":{"font":"Cormorant Garamond","color":"#fff0ca"},"overlay":{"scope":"frame","opacity":42,"color":"#0f100e"},"composition":{"ornament":"diamond"}},
+{"id":"mist","name":"雾蓝清晨","type":"文字样式","category":"晨祷晚祷","base":18,"overlay":{"color":"#324f68","opacity":81,"edgeType":"single","edgeColor":"#d6f0ff"},"title":{"font":"Lora","color":"#fff8ef"}},
+{"id":"advent","name":"冬夜银星","type":"文字样式","category":"圣诞节","base":21,"overlay":{"color":"#28233d","edgeColor":"#dfd9ff","innerColor":"#fffafa"},"title":{"color":"#ebe4ff","font":"Cinzel"},"composition":{"ornament":"snow","ruleColor":"#ffffff"}},
+{"id":"morning","name":"每日平安","type":"整套预设","category":"晨祷晚祷","base":19,"entries":[{"title":"Morning Prayer","body":"Lord, let kindness be the first thing I offer today. Give me patience to listen and courage to help. Amen."},{"title":"Prayer for My Home","body":"May everyone who enters our home find a warm welcome, a place to rest, and the comfort of Your love. Amen."},{"title":"Evening Prayer","body":"Thank You for the small mercies of this day. Quiet my thoughts and watch over those I love tonight. Amen."}]},
+{"id":"peace","name":"静心诗篇","type":"整套预设","category":"圣经经文","base":21,"entries":[{"title":"Psalm 23:1","body":"The LORD is my shepherd; I shall not want."},{"title":"Psalm 56:3","body":"What time I am afraid, I will trust in thee."}]},
+{"id":"starline","type":"装饰元素","name":"晨星分隔线","category":"圣诞节","symbol":"✧  ✦  ✧"},
+{"id":"love","type":"装饰元素","name":"暖金爱心","category":"晨祷晚祷","symbol":"♡  ♥  ♡"},
+{"id":"bitter","type":"字体","name":"Bitter","category":"圣经经文","base":20,"title":{"font":"Bitter"},"body":{"font":"Bitter"}}
+]
