@@ -1,0 +1,24 @@
+name: Publish verified ReelFlow Windows v44.5.7 patch
+on:
+  push:
+    branches: [publish-windows-44-5-7]
+    paths: ['.github/workflows/publish-windows-44-5-7.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the pinned release asset and publish once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: mj3994768-maker/ReelFlow
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=452b22ca75a3fc919a8b5993adf2492d290179d0
+          file=ReelFlow-Windows-v44.5.7-Update.zip
+          curl -fsSL "https://raw.githubusercontent.com/$GH_REPO/$commit/updates/$file" -o "$file"
+          echo "5b875a793862d2c517e6dc61a7d2c7491c9e3aead88e61e05ed86e557f66b4f0  $file" | sha256sum -c -
+          gh release create v44.5.7 "$file" --target "$commit" --title 'ReelFlow Windows v44.5.7' --notes '适用于 Windows v44.5 至 v44.5.6。装饰新增「新年立体」15 款透明素材，含疏朗烟花、2027 气球、金钟和彩旗等。选中后可单独切换动态和循环，关闭时烟花定格在绽放画面。保留已有预设。'
