@@ -1,0 +1,24 @@
+name: Publish verified ReelFlow Windows v44.5.10 patch
+on:
+  push:
+    branches: [publish-windows-44-5-10]
+    paths: ['.github/workflows/publish-windows-44-5-10.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the pinned release asset and publish once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: mj3994768-maker/ReelFlow
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=ac9c39cd96beed0759bc0ce6b774de39e40d69b6
+          file=ReelFlow-Windows-v44.5.10-Update.zip
+          curl -fsSL "https://raw.githubusercontent.com/$GH_REPO/$commit/updates/$file" -o "$file"
+          echo "09e3c1d015fa0f2be954311578f7ac66b271095325a8378ec9be0679add0b410  $file" | sha256sum -c -
+          gh release create v44.5.10 "$file" --target "$commit" --title 'ReelFlow Windows v44.5.10' --notes '适用于 Windows v44.5 至 v44.5.9。样式预设 → 全部，首项新增「金线头像祷告」，默认空心圆框和上下金线。画面蒙版 → 整张卡片 → 圆形头像框，新增无描边、单线、双线，可独立调整颜色、粗细和透明度。保留原有预设。'
