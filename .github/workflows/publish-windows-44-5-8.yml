@@ -1,0 +1,24 @@
+name: Publish verified ReelFlow Windows v44.5.8 patch
+on:
+  push:
+    branches: [publish-windows-44-5-8]
+    paths: ['.github/workflows/publish-windows-44-5-8.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the pinned release asset and publish once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: mj3994768-maker/ReelFlow
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=f9dc424379b684b217a6839a467ffd8030e23ad6
+          file=ReelFlow-Windows-v44.5.8-Update.zip
+          curl -fsSL "https://raw.githubusercontent.com/$GH_REPO/$commit/updates/$file" -o "$file"
+          echo "84f33935e36aa1c7e37895853267dfb7b88fa5214d2afe3df89d6c766a73cd05  $file" | sha256sum -c -
+          gh release create v44.5.8 "$file" --target "$commit" --title 'ReelFlow Windows v44.5.8' --notes '适用于 Windows v44.5 至 v44.5.7。装饰新增 Happy New Year 8 款透明字样，可独立切换动态与循环。新增本地多套导出，可按预设选取本地视频或文件夹、预览配对，按套保存或下载 ZIP。保留已有预设和多套 Drive 导出。'
